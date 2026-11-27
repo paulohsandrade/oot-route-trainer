@@ -617,6 +617,23 @@ function curStep() {
 function eraClass(e) {
   return /ADULT/i.test(e) ? 'adult' : 'child';
 }
+/**
+ * The step list scrolls inside its own box when the page is fitted to the screen.
+ * In grouped modes, put the top of the current group at the top of the box;
+ * in Steps mode, only scroll if the current step is out of sight.
+ * (Moves the list's own scroll position, never the page's.)
+ */
+function keepCurrentInView(list, grouped) {
+  if (list.scrollHeight <= list.clientHeight) return;
+  const target = list.querySelector(grouped ? '.grp.first' : 'li.cur') || list.querySelector('li.cur');
+  if (!target) return;
+  const box = list.getBoundingClientRect();
+  const r = target.getBoundingClientRect();
+  if (grouped) list.scrollTop += r.top - box.top;
+  else if (r.top < box.top) list.scrollTop += r.top - box.top;
+  else if (r.bottom > box.bottom) list.scrollTop += Math.min(r.bottom - box.bottom, r.top - box.top);
+}
+
 function render() {
   const total = flat.length;
   $('tot').textContent = total;
@@ -683,10 +700,7 @@ function render() {
       '. Press ← or Backspace to go back, or Reset run to go again.</span></li>';
   $('steps').innerHTML = html;
   $('steps').classList.toggle('scroll', viewMode === 'sections');
-  if (G) {
-    const f = $('steps').querySelector('.grp.first');
-    if (f && viewMode === 'sections') f.scrollIntoView({ block: 'nearest' });
-  }
+  keepCurrentInView($('steps'), G);
   document
     .querySelectorAll('.vmode button')
     .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.vm === viewMode)));

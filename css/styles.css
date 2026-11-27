@@ -1188,3 +1188,125 @@ textarea {
     transition: none;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Fit-to-screen layout (desktop)
+   On screens at least 1151px wide and 600px tall, the practice screen fills
+   exactly one window: top bar, the three columns, then the credits footer.
+   The columns get whatever height is left; the step list, splits and maps
+   shrink or scroll inside their own boxes instead of making the page longer.
+   Other pages (Your routes, Import/Export, Settings, editor) scroll normally,
+   because they hide .main.
+   ------------------------------------------------------------------------- */
+@media (min-width: 1151px) and (min-height: 600px) {
+  .wrap:has(> .main:not([hidden])) {
+    height: 100vh;
+    height: 100dvh;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 10px;
+  }
+  .wrap:has(> .main:not([hidden])) > .top {
+    flex: none;
+  }
+  .main:not([hidden]) {
+    flex: 1;
+    min-height: 0;
+  }
+  .main > .panel {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* Left column: timer stays put, the splits table scrolls. */
+  .main > .spanel .splits {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    scrollbar-width: thin;
+  }
+
+  /* Middle column: the step list takes the free space and scrolls. */
+  .main ol.steps {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    scrollbar-width: thin;
+  }
+  .main .steps.scroll {
+    max-height: none;
+  }
+  .main .keys {
+    margin-top: 10px;
+  }
+  .main .row {
+    flex: none;
+  }
+
+  /* Right column: the map fills the space left above the tools. */
+  .main > .mpanel .mapbox {
+    flex: 1;
+    min-height: 160px;
+  }
+  .main > .mpanel .mapbox:not(.big) img {
+    max-height: 100%;
+  }
+  .main > .mpanel .mapbox.multi:not(.big) {
+    height: auto;
+  }
+  .main > .mpanel .mapbox:not(.multi) img {
+    position: absolute;
+    inset: 0;
+  }
+  .main > .mpanel .refs:not(.big) img {
+    max-height: 18vh;
+  }
+  .main > .mpanel .mapbox.big,
+  .main > .mpanel .refs.big {
+    overflow: auto;
+  }
+
+  /* Compact footer so it always fits. */
+  .wrap:has(> .main:not([hidden])) > .credits {
+    flex: none;
+    margin-top: 10px;
+    padding-top: 8px;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  .wrap:has(> .main:not([hidden])) > .credits p {
+    margin: 0 0 2px;
+  }
+}
+
+/* Slightly smaller controls in the fitted layout so the step buttons stay on one row
+   and the step list keeps as much room as possible. */
+@media (min-width: 1151px) and (min-height: 600px) {
+  .main .row button,
+  .main .maptools button,
+  .main .maptools select,
+  .main .timer button {
+    min-height: 38px;
+    padding: 0 12px;
+  }
+  .main .row {
+    gap: 6px;
+  }
+  .main .row button {
+    font-size: 15px;
+    padding: 0 10px;
+  }
+  .main .keys {
+    gap: 4px 8px;
+    font-size: 13px;
+  }
+}
+/* On short screens, drop the long map hint (the same keys are listed under the steps). */
+@media (min-width: 1151px) and (max-height: 820px) {
+  .main > .mpanel > p.small {
+    display: none;
+  }
+}
