@@ -172,6 +172,17 @@ The site is served straight from the `main` branch by GitHub Pages
 (**Settings → Pages → Deploy from a branch → `main` / root**). Every push to `main` is live within a minute
 or two. The empty `.nojekyll` file tells GitHub to serve the files as they are.
 
+### Visitor stats
+
+`index.html` loads [GoatCounter](https://www.goatcounter.com/), a free, open-source counter that uses no
+cookies and stores no personal data. It only records page loads (country, browser, screen size, where the
+visitor came from). Stats are at <https://oot-route-trainer.goatcounter.com> (owner login). Visits from
+`localhost` are ignored, so testing locally doesn't inflate the numbers. Forks should change or remove the
+`data-goatcounter` script tag near the top of `index.html`.
+
+Routes, splits and settings are stored only in the visitor's browser (localStorage / IndexedDB) and are
+never sent anywhere.
+
 ---
 
 ## Credits
