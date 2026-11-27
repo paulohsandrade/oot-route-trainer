@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <script>
+      try {
+        document.documentElement.dataset.theme =
+          localStorage.getItem('ootrt.theme') === 'light' ? 'light' : 'dark';
+      } catch (e) {}
+    </script>
+    <title>OoT Route Trainer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <div class="wrap" id="app">
+      <div class="top">
+        <h1 id="rtitle">Route trainer</h1>
+        <button id="bTheme" class="themebtn" aria-pressed="false" title="Switch between dark and light mode">
+          <span class="sw"><i></i></span><span id="themeLbl">Dark</span>
+        </button>
+        <label class="small" for="routeSel" style="position: absolute; left: -9999px">Route</label>
+        <select id="routeSel" title="Switch route"></select>
+        <span id="era" class="chip child">Child 1</span>
+        <span class="stat">Step <b id="pos">1</b> / <span id="tot">0</span></span>
+        <span class="stat" id="gshp"></span>
+      </div>
+      <nav class="tabs" aria-label="Pages">
+        <button id="bEdit" aria-pressed="false">Edit route</button>
+        <button id="bNewRoute" aria-pressed="false">+ New route</button>
+        <span class="sep"></span>
+        <button data-view="vRoutes" aria-pressed="false">Your routes</button>
+        <button data-view="vIO" aria-pressed="false">Import / Export</button>
+        <button data-view="vSettings" aria-pressed="false">Settings</button>
+      </nav>
+      <div class="bar"><i id="prog" style="width: 0"></i></div>
+
+      <section class="panel" id="editor" hidden aria-label="Route editor">
+        <div class="edhead">
+          <label for="edTitle" class="small" style="position: absolute; left: -9999px">Route name</label>
+          <input id="edTitle" type="text" placeholder="Route name" />
+          <span class="edsave" id="edSave" role="status"></span>
+          <button id="edUndo" title="Ctrl+Z">Undo</button>
+          <button id="edDel">Delete route</button>
+          <button class="pri" id="edDone">Back to trainer</button>
+        </div>
+        <div id="edRO"></div>
+        <div class="ed">
+          <aside>
+            <ul class="seclist" id="edSecs"></ul>
+            <div class="edtools"><button id="edAddSec">+ Section</button></div>
+          </aside>
+          <div id="edMain"></div>
+        </div>
+        <datalist id="mapList"></datalist><datalist id="eraList"></datalist>
+      </section>
+
+      <section class="panel view" id="vRoutes" hidden aria-label="Your routes">
+        <div class="vhead">
+          <h2>Your routes</h2>
+          <button class="pri vback">Back to trainer</button>
+        </div>
+        <p class="small">Each route keeps its own place, timer, splits and personal best in this browser.</p>
+        <table class="lib" id="libTable"></table>
+        <div class="row">
+          <button id="bNewRoute2">+ New empty route</button><button id="bGoIO">Import a route…</button>
+        </div>
+      </section>
+      <section class="panel view" id="vIO" hidden aria-label="Import / Export">
+        <div class="vhead">
+          <h2>Import / Export</h2>
+          <button class="pri vback">Back to trainer</button>
+        </div>
+        <p class="small">Current: “<span id="rname"></span>” · <span id="rstats"></span></p>
+        <div class="row">
+          <button id="bExport">Export as Markdown</button>
+          <button id="bCopy">Copy text</button>
+          <button id="bOpen">Open .md file…</button
+          ><input type="file" id="mdfile" accept=".md,.markdown,.txt,text/*" hidden />
+          <button class="pri" id="bLoad">Import as new route</button>
+          <button id="bReplace">Replace current route</button>
+        </div>
+        <label class="chk"
+          ><input type="checkbox" id="everyMap" /> Export a map tag on every step (otherwise only where the
+          map changes)</label
+        >
+        <textarea
+          id="paste"
+          spellcheck="false"
+          placeholder="Press “Export as Markdown” to see the current route here, or paste / open a route file and press “Import from box”."
+        ></textarea>
+        <div class="report" id="report" role="status"></div>
+        <details class="help">
+          <summary>Markdown format reference</summary>
+          <pre>
+# Route title
+## CHILD 1                              ← era (any heading without a GS/HP count)
+### To Deku Tree (GS:0) (HP:3) (map:"Kokiri Forest")   ← section: skulls/hearts before it, optional starting map
+* Leave Link's House, jump over fence   ← a step
+* Kokiri Sword (map:"Kokiri Forest")
+  > Grab the blue rupee on the way      ← note shown under the step above
+* Potion Shop for Bottle [Red Potion]   ← [brackets] = bottle contents
+* Gohma (split:"Deku Tree")             ← timer split when this step is marked done
+* Watch the [video](https://youtu.be/…) ← link
+* **Important** and ==needs timing==    ← bold / “to science” highlight</pre
+          >
+          <table>
+            <tr>
+              <td>(map:"Water Temple 1F")</td>
+              <td>
+                Shows that map from this step on, until the next map tag. In dungeons all floors show and this
+                one is outlined. Names ignore capitals, and small typos are fixed for you with a warning.
+              </td>
+            </tr>
+            <tr>
+              <td>(map:none)</td>
+              <td>Hide the map from this step on.</td>
+            </tr>
+            <tr>
+              <td>(GS:42) (HP:9.75)</td>
+              <td>
+                On a ### section heading: skulls and hearts you should have before the section. Shown with
+                icons. The old “(42GS 9.75HP)” style is still understood.
+              </td>
+            </tr>
+            <tr>
+              <td>(gs:+1) (hp:+0.25)</td>
+              <td>
+                On a step: you pick up a Gold Skulltula token, a Piece of Heart (+0.25) or a Heart Container
+                (+1). The trainer shows your running total on that step and in the top bar.
+              </td>
+            </tr>
+            <tr>
+              <td>(split:"Name")</td>
+              <td>
+                Records a split time when you mark this step done while the timer runs. Plain (split) uses the
+                section name.
+              </td>
+            </tr>
+            <tr>
+              <td>(ref:"big-poes")</td>
+              <td>
+                Show an extra reference picture while the step is on screen. Built in: <i>big-poes</i>,
+                <i>carpenters</i>.
+              </td>
+            </tr>
+            <tr>
+              <td>&lt;!-- … --&gt;</td>
+              <td>Comment, ignored on import.</td>
+            </tr>
+            <tr>
+              <td>Steps</td>
+              <td>Lines starting with *, - , + or 1. Plain lines inside a section also count as steps.</td>
+            </tr>
+          </table>
+          <p class="small">Map names: <span id="mapnames"></span></p>
+        </details>
+      </section>
+      <section class="panel view" id="vSettings" hidden aria-label="Settings">
+        <div class="vhead">
+          <h2>Settings</h2>
+          <button class="pri vback">Back to trainer</button>
+        </div>
+        <div class="row">
+          <label for="before">Done steps shown</label
+          ><input type="number" id="before" min="0" max="10" value="2" style="width: 80px" />
+          <label for="after">Upcoming steps shown</label
+          ><input type="number" id="after" min="2" max="20" value="6" style="width: 80px" />
+        </div>
+        <p class="small">
+          Keys in the trainer: Space next group (records any split you pass) · Backspace previous group ·
+          Enter/→ and ← move one step in Steps mode · PgDn/PgUp jump a section · V switch Steps / Areas /
+          Sections · M full-screen map · [ / ] floor · F focus mode · T timer. Esc closes these pages.
+        </p>
+      </section>
+
+      <div class="main">
+        <section class="panel spanel" aria-label="Timer and splits">
+          <div class="timer idle" id="timerBox">
+            <b id="clock">0:00</b>
+            <div class="tstate" id="tstate">Not started</div>
+            <button id="bTimer">Start timer (T)</button>
+          </div>
+          <div class="splits" id="splitsBox"></div>
+        </section>
+        <section class="panel" aria-label="Route steps">
+          <div class="sec">
+            <h2 id="stitle">—</h2>
+            <div class="vmode" role="group" aria-label="Step grouping (V)">
+              <button data-vm="steps">Steps</button><button data-vm="areas">Areas</button
+              ><button data-vm="sections">Sections</button>
+            </div>
+          </div>
+          <ol class="steps" id="steps"></ol>
+          <div class="row">
+            <button id="bBack">← Step</button>
+            <button id="bDone">Step →</button>
+            <button id="bPrevS">⇤ Section</button>
+            <button class="pri" id="bNextS">Section ⇥</button>
+            <button id="bReset">Reset run</button>
+          </div>
+          <div class="keys small">
+            <span id="kNext"></span>
+            <span id="kPrev"></span>
+            <span><kbd>PgDn</kbd>/<kbd>PgUp</kbd> section</span>
+            <span><kbd>V</kbd> grouping</span>
+            <span><kbd>M</kbd> full-screen map</span>
+            <span><kbd>[</kbd>/<kbd>]</kbd> move highlight</span>
+            <span><kbd>F</kbd> focus mode</span>
+            <span><kbd>T</kbd> start / pause timer</span>
+          </div>
+        </section>
+
+        <section class="panel mpanel" aria-label="Area map">
+          <div class="floors" id="floors"></div>
+          <div class="mapbox" id="mapbox"></div>
+          <div class="maptools">
+            <label class="small" for="mapsel">Map for this section</label>
+            <select id="mapsel" class="mapsel"></select>
+            <label class="small" for="mapfile" style="display: none">Add map image</label>
+            <button id="bAddMap">+ Add your own map</button>
+            <span class="small" id="mapcount"></span>
+            <input type="file" id="mapfile" accept="image/*" multiple hidden />
+          </div>
+          <div class="refs" id="refs"></div>
+          <p class="small" style="margin: 8px 0 0">
+            The outlined floor is where you are; click a floor or press <kbd>[</kbd> <kbd>]</kbd> to change it
+            or <kbd>M</kbd> for full screen.
+          </p>
+        </section>
+      </div>
+
+      <footer class="credits">
+        <p>
+          <b>Route:</b>
+          <a
+            href="https://docs.google.com/document/d/1IfkAofAeuitP99RydjvcYsv1_kk37xh_tmPgi4ntOnc/edit"
+            target="_blank"
+            rel="noopener"
+            >OOT26 Glitchless 100%</a
+          >
+          by <b>WelshVentura</b>, adapted from “OOT98 Glitchless 100%” (many authors). <b>Maps:</b> from
+          <a href="https://questfern.com/oot/guides/interactive-map/" target="_blank" rel="noopener"
+            >Quest Fern’s Ocarina of Time Remake interactive map</a
+          >.
+        </p>
+        <p>
+          Fan-made practice tool, not affiliated with or endorsed by Nintendo. The Legend of Zelda and its
+          maps and artwork are property of Nintendo.
+        </p>
+      </footer>
+    </div>
+    <div class="overlay" id="mapOverlay" hidden role="dialog" aria-modal="true" aria-label="Full-screen map">
+      <div class="ovhead">
+        <b class="ovtitle"></b><span class="small">Press M or Esc to close · [ ] change floor</span
+        ><button class="ovclose pri">Close</button>
+      </div>
+      <div class="ovbody"></div>
+    </div>
+    <div class="toast" id="toast"></div>
+
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>
