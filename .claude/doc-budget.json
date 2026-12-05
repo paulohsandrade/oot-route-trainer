@@ -1,0 +1,7 @@
+{
+  "ignore": [],
+  "max": {},
+  "class": {
+    "routes/*.md": "reference"
+  }
+}
